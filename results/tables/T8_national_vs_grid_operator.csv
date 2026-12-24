@@ -1,0 +1,5 @@
+forecast,RMSE_MW,lo,hi,MAE_MW,bias_MW,P95_abs_error_MW,P99_abs_error_MW,nRMSE_pct_of_max,missed_energy_GWh_per_year,gain_over_official_pct,gain_over_corrected_pct
+"Operator, official",566.5,517.1,615.2,437.6,292.1,1149.8,1563.8,5.3,1785.2,,
+"Operator, level corrected",475.3,442.3,509.1,368.8,4.4,942.7,1265.8,4.5,1504.6,"16.1 [10.8, 21.2]",
+This work,486.3,444.9,531.8,371.8,7.7,965.1,1406.2,4.6,1516.9,"14.2 [7.9, 20.2]","-2.3 [-8.2, 3.5]"
+"This work + operator, averaged",444.0,408.3,481.6,341.3,6.0,901.3,1238.6,4.2,1392.3,"21.6 [16.4, 26.6]","6.6 [3.3, 9.7]"

@@ -1,0 +1,5 @@
+sky,GFS,IFS single,IFS ens. mean,AIFS single,AIFS ens. member,AIFS ens. mean
+clear,0.151,0.227,0.25,0.161,0.047,0.165
+mixed,0.139,0.133,0.289,0.239,0.051,0.148
+overcast,0.123,0.09,0.387,0.222,0.039,0.139
+all,0.144,0.182,0.276,0.193,0.048,0.157

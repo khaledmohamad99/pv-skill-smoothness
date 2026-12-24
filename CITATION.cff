@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this archive."
+type: software
+title: "Code for: Disentangling Forecast Skill from Field Smoothness in Operational Artificial-Intelligence Weather Models for Day-Ahead Photovoltaic Power Prediction at 87 Utility-Scale Solar Farms"
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+authors:
+  - family-names: "Abdel Aziz"
+    given-names: "Khaled Mohamad"
+    affiliation: "Faculty of Artificial Intelligence, Delta University for Science and Technology"
+  - family-names: "Medhat"
+    given-names: "T."
+    affiliation: "Faculty of Artificial Intelligence, Kafrelsheikh University"
+  - family-names: "Shams"
+    given-names: "Mahmoud Y."
+    affiliation: "Faculty of Artificial Intelligence, Kafrelsheikh University"
+  - family-names: "Elseddik"
+    given-names: "Marwa"
+    affiliation: "Faculty of Artificial Intelligence, Kafrelsheikh University"
+keywords: ["solar power forecasting", "AI weather model", "AIFS", "forecast smoothness"]

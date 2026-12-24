@@ -1,0 +1,5 @@
+at_test_time,trained with source dropout,trained without
+AI weather missing,13.82,14.28
+IFS missing,13.8,14.3
+GFS missing,13.59,13.66
+All physics weather missing,14.09,14.64

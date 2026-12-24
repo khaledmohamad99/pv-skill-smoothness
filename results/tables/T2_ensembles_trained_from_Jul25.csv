@@ -1,0 +1,6 @@
+weather_model,nRMSE,lo,hi,nMAE,bias,nRMSE_uncurtailed
+IFS single,14.92,14.34,15.49,10.51,0.58,15.39
+AIFS ens. one member,15.52,14.97,16.08,10.89,1.23,16.14
+AIFS single,14.43,13.91,14.92,9.97,1.56,14.87
+AIFS ens. mean,14.37,13.89,14.84,9.96,1.44,14.85
+IFS ens. mean,14.22,13.71,14.72,9.93,0.67,14.63

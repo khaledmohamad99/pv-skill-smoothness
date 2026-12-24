@@ -1,0 +1,3 @@
+period,hours,GFS,IFS single,IFS 7x7 area,IFS ens. mean,AIFS single,AIFS_gain_GFS,AIFS_gain_IFS single,AIFS_gain_IFS 7x7 area,AIFS_gain_IFS ens. mean,area_vs_single
+2025: 13 May - 30 Nov,162165,15.19,14.3,13.84,13.63,13.78,"9.3 [8.2, 10.4]","3.6 [2.1, 4.8]","0.4 [-1.0, 1.6]","-1.1 [-2.6, 0.1]","3.2 [2.6, 3.7]"
+2026: 13 May - 30 Nov,153873,15.46,14.46,14.1,13.75,13.8,"10.8 [9.5, 12.0]","4.6 [3.1, 5.8]","2.2 [0.7, 3.5]","-0.3 [-1.8, 1.1]","2.5 [1.9, 3.1]"

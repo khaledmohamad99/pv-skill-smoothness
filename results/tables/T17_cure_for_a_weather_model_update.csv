@@ -1,0 +1,15 @@
+weather_source,retraining,nRMSE_Jun_Nov_2026,gain_over_quarterly_pct
+AIFS single,quarterly retraining,14.54,
+AIFS single,monthly retraining,14.4,"0.9 [0.7, 1.2]"
+AIFS single,monthly + version flag,13.95,"4.0 [2.8, 5.1]"
+AIFS single,"monthly + version flag, new-version days weigh 5x",14.01,"3.6 [2.3, 4.8]"
+IFS single,quarterly retraining,14.69,
+IFS single,monthly retraining,14.62,"0.5 [0.3, 0.7]"
+IFS single,monthly + version flag,14.48,"1.4 [0.9, 1.9]"
+IFS single,"monthly + version flag, new-version days weigh 5x",14.54,"1.0 [0.4, 1.6]"
+IFS ens. mean,quarterly retraining,14.05,
+IFS ens. mean,monthly retraining,13.97,"0.6 [0.4, 0.7]"
+IFS ens. mean,monthly + version flag,13.81,"1.7 [1.1, 2.2]"
+IFS ens. mean,"monthly + version flag, new-version days weigh 5x",13.86,"1.3 [0.6, 1.9]"
+All sources (LightGBM),quarterly retraining,13.62,
+All sources (LightGBM),monthly + version flag,13.3,"2.3 [1.8, 2.8]"

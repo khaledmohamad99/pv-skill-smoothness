@@ -1,0 +1,5 @@
+place,period,GFS,IFS single,AIFS single,IFS ens. mean,All,AIFS_gain_over_IFS_single_pct
+GB,before 12 May 2026,7.13,6.09,5.81,5.71,5.48,4.5
+GB,after,6.79,6.06,5.47,5.53,5.17,9.7
+EG,before 12 May 2026,6.95,6.66,6.23,6.37,6.02,6.5
+EG,after,3.19,3.18,3.16,3.12,2.95,0.6

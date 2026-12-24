@@ -1,0 +1,5 @@
+forecast,nRMSE,lo,hi,nMAE,same_inputs_with_farm_history
+GFS,17.05,16.59,17.49,12.58,15.57
+"AIFS, one run",15.9,15.44,16.36,11.56,14.25
+IFS ensemble mean,15.79,15.32,16.24,11.55,14.07
+All sources,15.25,14.83,15.65,11.05,13.56

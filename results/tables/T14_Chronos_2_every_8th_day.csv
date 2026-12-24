@@ -1,0 +1,5 @@
+model,hours,nRMSE,nMAE,combined_gain_pct
+"Chronos-2, zero-shot, weather inputs",37630,17.39,11.88,"22.8 [18.8, 26.7]"
+"LightGBM, all sources",37630,13.63,9.329999923706055,"1.5 [0.8, 2.3]"
+"CNN-LSTM, all sources",37630,13.54,9.239999771118164,"0.9 [0.3, 1.5]"
+Combined forecast,37630,13.42,9.140000343322754,
