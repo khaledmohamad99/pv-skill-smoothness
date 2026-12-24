@@ -114,7 +114,6 @@ The network belongs to its authors (Zhang et al. 2026, https://doi.org/10.1038/s
 - `figures/`: one script for each figure
 - `src/`: the full pipeline
 
-Python 3.13 with the versions in `requirements.txt` was used. AI-assisted tools (Claude, Anthropic) were used to write the code.
 
 ## Licence
 
