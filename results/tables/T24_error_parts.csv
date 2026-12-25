@@ -1,0 +1,21 @@
+horizon,calibration,forecast,bias,bias2,spread,corr,rho
+1 day,quarterly,"IFS, one run",0.77,0.5994,0.0082,217.2388,0.8827
+1 day,quarterly,"IFS, 7 x 7 mean",0.86,0.7344,0.0082,205.599,0.8894
+1 day,quarterly,"IFS, learned filter",0.94,0.8832,0.0052,203.1929,0.8908
+1 day,quarterly,"IFS, mean of 51 runs",0.81,0.651,0.0064,197.5485,0.894
+1 day,quarterly,"AIFS, one run",1.89,3.5791,0.0005,200.9247,0.892
+1 day,adapted,"IFS, one run",-0.01,0.0001,0.0112,215.4578,0.8837
+1 day,adapted,"IFS, 7 x 7 mean",0.04,0.0017,0.0108,203.4792,0.8906
+1 day,adapted,"IFS, learned filter",0.13,0.0157,0.0033,200.8195,0.8921
+1 day,adapted,"IFS, mean of 51 runs",0.11,0.0124,0.0115,195.5885,0.8951
+1 day,adapted,"AIFS, one run",0.18,0.0307,0.0001,196.1008,0.8948
+2 days,quarterly,"IFS, one run",0.67,0.4529,0.0017,247.2551,0.8652
+2 days,quarterly,"IFS, 7 x 7 mean",0.79,0.6232,0.0014,232.234,0.874
+2 days,quarterly,"IFS, learned filter",0.87,0.7635,0.0038,227.6918,0.8767
+2 days,quarterly,"IFS, mean of 51 runs",0.75,0.5589,0.002,218.783,0.8818
+2 days,quarterly,"AIFS, one run",1.92,3.6761,0.003,217.5822,0.8825
+2 days,adapted,"IFS, one run",-0.11,0.0124,0.0018,245.3933,0.8663
+2 days,adapted,"IFS, 7 x 7 mean",-0.01,0.0002,0.0008,230.0915,0.8753
+2 days,adapted,"IFS, learned filter",0.04,0.0018,0.0024,225.2112,0.8781
+2 days,adapted,"IFS, mean of 51 runs",0.08,0.0065,0.0084,216.6272,0.8831
+2 days,adapted,"AIFS, one run",0.17,0.0284,0.0001,212.826,0.8852

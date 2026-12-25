@@ -1,4 +1,4 @@
-# Great Britain and Egypt, area averages (Table B11)
+# Great Britain and Egypt, area averages (Table B15)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 import numpy as np, pandas as pd, lightgbm as lgb, time, pickle; from feat import *
 t0=time.time(); nR=len(RUN)-1; I=RUN[:nR]; R=raw(); OUT={}

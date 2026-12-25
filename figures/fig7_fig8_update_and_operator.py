@@ -3,7 +3,7 @@ import re
 ps=lambda s:[float(x) for x in re.findall(r'-?[\d.]+',s)]
 t17=TB['T17 cure for a weather-model update']; t8=TB['T8 national vs grid operator']; t9=TB['T9 by grid region, RMSE MW']
 fig,ax=plt.subplots(1,2,figsize=(7.0,3.1),layout='constrained'); fig.get_layout_engine().set(wspace=.06)
-S=[('AIFS single','One AI run (AIFS)',OR,'s'),('IFS single','One physics run (IFS)',BL,'o'),('IFS ens. mean','Physics, mean of 51 runs',BK,'D'),('All sources (LightGBM)','All sources (LightGBM)',GR,'^')]
+S=[('AIFS single','One AI run (AIFS)',OR,'s'),('IFS single','One physics run (IFS control)',BL,'o'),('IFS ens. mean','Physics, mean of 51 runs',BK,'D'),('All sources (LightGBM)','All sources (LightGBM)',GR,'^')]
 R=['quarterly retraining','monthly retraining','monthly + version flag']; a=ax[0]
 for n,l,c,m in S:
     v=[t17[(t17.weather_source==n)&(t17.retraining==r)].nRMSE_Jun_Nov_2026.tolist() for r in R]; x=[i for i,q in enumerate(v) if q]; a.plot(x,[v[i][0] for i in x],marker=m,color=c,ms=5.5,lw=1.4,label=l,ls='--' if n.startswith('All') else '-')
@@ -28,7 +28,7 @@ fig.savefig(OUT+'fig7_update.png'); check_figure(fig,OUT+'fig7_update.png',final
 # ---------------- Figure 4: national forecast against the grid operator, and regions
 print(t9.to_string())
 fig,ax=plt.subplots(1,2,figsize=(7.0,2.9),layout='constrained',gridspec_kw=dict(width_ratios=[1,1.15])); fig.get_layout_engine().set(wspace=.06)
-C=[GR,BL,OR,BK]; M=['D','o','s','^']; nm=['Operator, official','Operator, level corrected','This work','Average of this work and\nlevel-corrected operator']
+C=[GR,BL,OR,BK]; M=['D','o','s','^']; nm=['Operator, official','Operator, level corrected','This work, level corrected','Average of this work and\nlevel-corrected operator']
 a=ax[0]
 for k in range(4): r=t8.iloc[k]; a.errorbar(r.RMSE_MW,3-k,xerr=[[r.RMSE_MW-r.lo],[r.hi-r.RMSE_MW]],fmt=M[k],color=C[k],ms=6,capsize=2.5,lw=1.3)
 a.set_yticks([3,2,1,0],nm); a.set_ylim(-.6,3.6); a.set_xlim(380,640); a.set_xlabel('National forecast error (RMSE, MW)'); a.set_title('Whole market',loc='left'); a.grid(axis='x',color='#E2E2E2',lw=.6); a.set_axisbelow(True); panel_letter(a,'a',dx=-.62,dy=1.03)

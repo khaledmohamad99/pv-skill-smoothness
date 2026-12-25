@@ -1,4 +1,4 @@
-# Settings and training of the trust-gate network, CNN-LSTM, TiDE and Transformer (Table 7)
+# Settings and training of the trust-gate network, CNN-LSTM, TiDE and Transformer (Table 8)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 exec(open(SRC+'netdata.py').read()); torch.set_num_threads(1)
 GR=[(8,3e-3),(16,3e-3),(16,6e-3)]; f=W+'net_val4.json'; J=json.load(open(f)) if os.path.exists(f) else {}; va=ix('2025-10-01','2025-12-01'); trv=ix('2025-01-01','2025-09-30'); CH={}

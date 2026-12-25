@@ -1,4 +1,4 @@
-# CNN-LSTM, TiDE and Transformer with one physics run (Table 7)
+# CNN-LSTM, TiDE and Transformer with one physics run (Table 8)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 exec(open(SRC+'netdata.py').read()); torch.set_num_threads(1); import sys
 cols=cont+[f'av_{s}' for s in SR]+['row']; ex=torch.tensor([j for j,c in enumerate(cols) if 'a1_' in c or 'a3_' in c or 'L_' in c]); D.x[...,ex]=0

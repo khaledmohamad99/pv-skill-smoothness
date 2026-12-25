@@ -1,4 +1,4 @@
-# LightGBM with all sources, ridge, persistence, physical model, unseen farms (Tables 7, B10)
+# LightGBM with all sources, ridge, persistence, physical model, unseen farms (Tables 8, B14)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 import numpy as np, pandas as pd, lightgbm as lgb, pickle, time, os, warnings; warnings.filterwarnings('ignore')
 from sklearn.linear_model import RidgeCV; from sklearn.pipeline import make_pipeline; from sklearn.preprocessing import StandardScaler

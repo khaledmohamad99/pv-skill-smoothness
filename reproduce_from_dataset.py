@@ -1,4 +1,4 @@
-"""Recomputes the main numbers of the paper from data/test_forecasts.csv.xz and data/national_hourly.csv.
+"""Recomputes the main numbers of the paper from data/test_forecasts.csv.xz, data/filter_forecasts.csv.xz, data/update_forecasts.csv.xz and data/national_hourly.csv.
 
 No weather download and no training is needed. Runs in a few seconds:
     python reproduce_from_dataset.py
@@ -10,6 +10,9 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'reproduced'); os.makedirs(OUT, exist_ok=True)
 F = pd.read_csv(os.path.join(HERE, 'data', 'test_forecasts.csv.xz'), parse_dates=['date'])
+G = pd.read_csv(os.path.join(HERE, 'data', 'filter_forecasts.csv.xz'), parse_dates=['date'])
+assert (F.duid == G.duid).all() and (F.date == G.date).all() and (F.hour == G.hour).all()
+F = pd.concat([F, G.drop(columns=['duid', 'date', 'hour'])], axis=1)
 y = F.actual.values
 day = (F.date - F.date.min()).dt.days.values
 week = day // 7
@@ -72,38 +75,61 @@ for h, lab in (('d1', '1 day'), ('d2', '2 days')):
         rows.append(r)
 T5 = pd.DataFrame(rows).fillna('-'); print('Table 5\n', T5.to_string(index=False), '\n'); T5.to_csv(os.path.join(OUT, 'table5.csv'), index=False)
 
-# ---- Table 6: smoothness share of the AI advantage
-late = (F.date >= '2026-06-01').values; rows = []
+# ---- Table 6: smoothness and residual advantage; Table 7: by season
+pre = (F.date < '2026-05-13').values; REF = {'ifs_7x7': '7 x 7 mean', 'ifs_filter': 'learned filter', 'ifs51': 'mean of 51 runs'}; rows = []
 for h, lab in (('d1', '1 day'), ('d2', '2 days')):
-    for case, pre, m in (('Whole year, quarterly', 'sun', None), ('Whole year, adapted', 'adapted', None), ('Dec - May, quarterly', 'sun', ~late), ('Jun - Nov, quarterly', 'sun', late), ('Jun - Nov, adapted', 'adapted', late)):
-        k = {n: f'{pre}_{h}_{n}' for n in ('ifs', 'ifs_7x7', 'ifs51', 'aifs')}
-        rows.append({'horizon': lab, 'period and calibration': case, **{n: round(nrmse(c, m)[0], 2) for n, c in k.items()},
-                     'AIFS against one run (%)': txt(reduction(k['aifs'], k['ifs'], m)), 'AIFS against blurred run (%)': txt(reduction(k['aifs'], k['ifs_7x7'], m)),
-                     'smoothness share (%)': txt(smooth_share(k['ifs'], k['ifs_7x7'], k['aifs'], m), 0) if case != 'Jun - Nov, quarterly' else '-'})
+    for case, p, m in (('whole year, quarterly (original)', 'sun', None), ('1 Dec - 12 May, quarterly', 'sun', pre), ('whole year, adapted (post hoc)', 'adapted', None)):
+        a, b = f'{p}_{h}_aifs', f'{p}_{h}_ifs'
+        for r, n in REF.items():
+            c = f'{p}_{h}_{r}'
+            rows.append({'horizon': lab, 'period and calibration': case, 'reference': n, 'IFS control run': round(nrmse(b, m)[0], 2), 'nRMSE of the reference': round(nrmse(c, m)[0], 2), 'AIFS': round(nrmse(a, m)[0], 2),
+                         'AIFS against control run (%)': txt(reduction(a, b, m)), 'share recovered (%)': txt(smooth_share(b, c, a, m), 0), 'residual advantage (%)': txt(reduction(a, c, m)), 'p': round(diebold_mariano(a, c), 4) if m is None else '-'})
 T6 = pd.DataFrame(rows); print('Table 6\n', T6.to_string(index=False), '\n'); T6.to_csv(os.path.join(OUT, 'table6.csv'), index=False)
+month = F.date.dt.month; rows = []
+for h, lab in (('d1', '1 day'), ('d2', '2 days')):
+    for n, q in (('Dec-Feb', [12, 1, 2]), ('Mar-May', [3, 4, 5]), ('Jun-Aug', [6, 7, 8]), ('Sep-Nov', [9, 10, 11])):
+        m = month.isin(q).values; rows.append({'horizon': lab, 'season': n, **{f'against {k}': txt(reduction(f'adapted_{h}_aifs', f'adapted_{h}_{k}', m)) for k in ('ifs', 'ifs_7x7', 'ifs_filter', 'ifs51')}})
+T7s = pd.DataFrame(rows); print('Table 7\n', T7s.to_string(index=False), '\n'); T7s.to_csv(os.path.join(OUT, 'table7.csv'), index=False)
 
-# ---- Table 7: forecasting models
-MODELS = {'persistence': 'Persistence', 'reference': 'Climatology + persistence', 'physical_linear': 'Physical PV model + linear fit',
-          'usual_cnnlstm': 'CNN-LSTM, one IFS run', 'usual_tide': 'TiDE, one IFS run', 'usual_transformer': 'Transformer, one IFS run', 'usual_crossunet': 'Cross-Unet, one IFS run',
+# ---- Table 8: forecasting models
+F['usual_mean3'] = F[['usual_cnnlstm', 'usual_tide', 'usual_transformer']].mean(axis=1)
+MODELS = {'persistence': 'Persistence', 'reference': 'Climatology + persistence', 'physical_linear': 'Physical PV model + linear fit, mean of 51 IFS runs',
+          'usual_cnnlstm': 'CNN-LSTM, one IFS run', 'usual_tide': 'TiDE, one IFS run', 'usual_transformer': 'Transformer, one IFS run', 'usual_mean3': 'Average of the three networks, one IFS run', 'usual_crossunet': 'Cross-Unet, one IFS run (Appendix B.8)',
           'ridge': 'Ridge, all sources', 'lightgbm': 'LightGBM, all sources', 'tide': 'TiDE, all sources', 'transformer': 'Transformer, all sources', 'cnnlstm': 'CNN-LSTM, all sources',
-          'crossunet': 'Cross-Unet, all sources', 'trustgate': 'Trust-gate network, all sources', 'combined': 'Combined forecast'}
+          'crossunet': 'Cross-Unet, all sources (Appendix B.8)', 'trustgate': 'Trust-gate network, all sources', 'combined': 'Combined forecast'}
 ref = nrmse('reference')[0]; rows = []
 for c, n in MODELS.items():
     e = nrmse(c); rows.append({'model': n, 'nRMSE [95% CI]': txt(e, 2), 'nMAE': round(100 * np.abs(F[c] - y).mean(), 2), 'skill (%)': round(100 * (1 - e[0] / ref), 1),
                                'error reduction by the combined forecast (%)': txt(reduction('combined', c)) if c != 'combined' else '-'})
-T7 = pd.DataFrame(rows); print('Table 7\n', T7.to_string(index=False), '\n'); T7.to_csv(os.path.join(OUT, 'table7.csv'), index=False)
+T7 = pd.DataFrame(rows); print('Table 8\n', T7.to_string(index=False), '\n'); T7.to_csv(os.path.join(OUT, 'table8.csv'), index=False)
 five = F[['lightgbm', 'tide', 'transformer', 'cnnlstm', 'trustgate']].mean(axis=1)
 print('largest difference between the combined forecast and the mean of the five models:', round(float((five - F.combined).abs().max()), 4), '\n')
 
-# ---- Table 9: national output against the forecast of the grid operator
+# ---- Table 9: remedies for the weather-model update; Table B13: negative controls of the version flag (June to November 2026)
+U = pd.read_csv(os.path.join(HERE, 'data', 'update_forecasts.csv.xz'), parse_dates=['date']); uw = ((U.date - U.date.min()).dt.days // 7).values; un = uw.max() + 1
+draws = np.random.default_rng(0).integers(0, un, (2000, un)); us = {c: np.bincount(uw, (U[c] - U.actual) ** 2, un) for c in U.columns[4:]}; e_ = lambda c: round(100 * np.sqrt(us[c].sum() / len(U)), 2)
+def red(a, b): g = 100 * (1 - np.sqrt(us[a][draws].sum(1) / us[b][draws].sum(1))); return 100 * (1 - np.sqrt(us[a].sum() / us[b].sum())), *np.percentile(g, [2.5, 97.5])
+rows = [{'weather input': c.split('_')[1], 'retraining': c.split('_', 2)[2], 'nRMSE': e_(c), 'error reduction against quarterly (%)': txt(red(c, 'remedy_' + c.split('_')[1] + '_quarterly')) if not c.endswith('quarterly') else '-'} for c in us if c.startswith('remedy')]
+T9r = pd.DataFrame(rows); print('Table 9\n', T9r.to_string(index=False), '\n'); T9r.to_csv(os.path.join(OUT, 'table9.csv'), index=False)
+rows = [{'weather model': c.split('_')[1], 'flag': c.split('_', 2)[2], 'nRMSE': e_(c), 'error reduction (%)': txt(red(c, 'control_' + c.split('_')[1] + '_none')) if not c.endswith('none') else '-'} for c in us if c.startswith('control')]
+TB13 = pd.DataFrame(rows); print('Negative controls\n', TB13.to_string(index=False), '\n'); TB13.to_csv(os.path.join(OUT, 'tableB13.csv'), index=False)
+
+# ---- Table B16: subsets
+S = {'all hours': np.ones(len(F), bool), 'uncurtailed hours': (F.curtailed == 0).values, 'before the update': pre, 'after the update': (F.date >= '2026-05-14').values, **{f'{k} days (by forecast)': (F.sky == k).values for k in ('overcast', 'mixed', 'clear')},
+     **{n: month.isin(q).values for n, q in (('Dec-Feb', [12, 1, 2]), ('Mar-May', [3, 4, 5]), ('Jun-Aug', [6, 7, 8]), ('Sep-Nov', [9, 10, 11]))}, **{k: (F.region == k).values for k in ('NSW1', 'QLD1', 'SA1', 'VIC1')}}
+TB16 = pd.DataFrame([{'subset': n, 'hours': int(m.sum()), **{c: round(nrmse(c, m)[0], 2) for c in ('sun_d1_ifs', 'sun_d1_ifs_7x7', 'sun_d1_ifs51', 'sun_d1_aifs', 'combined')}, 'AIFS against control run': txt(reduction('sun_d1_aifs', 'sun_d1_ifs', m)),
+                      'AIFS against 7 x 7': txt(reduction('sun_d1_aifs', 'sun_d1_ifs_7x7', m)), 'combined against 51 runs': txt(reduction('combined', 'sun_d1_ifs51', m))} for n, m in S.items()])
+print('Table B16\n', TB16.to_string(index=False), '\n'); TB16.to_csv(os.path.join(OUT, 'tableB16.csv'), index=False)
+
+# ---- Table 10: national output against the forecast of the grid operator
 H = pd.read_csv(os.path.join(HERE, 'data', 'national_hourly.csv'), parse_dates=['hour_start'])
 w = ((H.hour_start.dt.normalize() - H.hour_start.dt.normalize().min()).dt.days // 7).values; n = w.max() + 1; I = np.random.default_rng(0).integers(0, n, (2000, n))
 sq = {c: np.bincount(w, (H[c] - H.actual_mw) ** 2, n) for c in ('operator_mw', 'operator_corrected_mw', 'this_work_corrected_mw', 'average_mw')}
 def national(a, b):
     g = 100 * (1 - np.sqrt(sq[a][I].sum(1) / sq[b][I].sum(1))); return 100 * (1 - np.sqrt(sq[a].sum() / sq[b].sum())), *np.percentile(g, [2.5, 97.5])
 rows = []
-for c, lab in (('operator_mw', 'Operator, official'), ('operator_corrected_mw', 'Operator, level corrected'), ('this_work_corrected_mw', 'This work'), ('average_mw', 'This work + operator, averaged')):
+for c, lab in (('operator_mw', 'Operator, official'), ('operator_corrected_mw', 'Operator, level corrected'), ('this_work_corrected_mw', 'This work, level corrected'), ('average_mw', 'Average of this work and the level-corrected operator forecast')):
     e = H[c] - H.actual_mw
     rows.append({'forecast': lab, 'RMSE (MW)': round(np.sqrt((e ** 2).mean()), 1), 'MAE (MW)': round(e.abs().mean(), 1), 'bias (MW)': round(e.mean(), 1),
                  'reduction against official (%)': txt(national(c, 'operator_mw')) if c != 'operator_mw' else '-', 'reduction against corrected (%)': txt(national(c, 'operator_corrected_mw')) if c in ('this_work_corrected_mw', 'average_mw') else '-'})
-T9 = pd.DataFrame(rows); print('Table 9\n', T9.to_string(index=False)); T9.to_csv(os.path.join(OUT, 'table9.csv'), index=False)
+T9 = pd.DataFrame(rows); print('Table 10\n', T9.to_string(index=False)); T9.to_csv(os.path.join(OUT, 'table10.csv'), index=False)

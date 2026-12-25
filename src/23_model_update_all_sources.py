@@ -1,4 +1,4 @@
-# Weather-model update: remedies (Table 8)
+# Weather-model update: remedies (Table 9)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 import numpy as np, pandas as pd, lightgbm as lgb, pickle, time
 X=pd.concat([pd.read_pickle(W+'XA3.pkl'),pd.read_pickle(W+'XAarea.pkl')],axis=1); X=X[X.ok==1].reset_index(drop=True); y=X.tgt.values; X['newver']=(X.date>='2026-05-14').astype('float32'); d=X.date; te=(d>='2026-06-01').values

@@ -1,4 +1,4 @@
-# The same months in 2025 and 2026 (Table B9)
+# The same months in 2025 and 2026 (Table B12)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 import numpy as np, pandas as pd, lightgbm as lgb, pickle, time
 X=pd.concat([pd.read_pickle(W+'XA3.pkl'),pd.read_pickle(W+'XAarea.pkl')],axis=1); X=X[X.ok==1].reset_index(drop=True); X['dka3_C']=X.groupby(['farm','i']).ka3_C.transform('mean'); y=X.tgt.values

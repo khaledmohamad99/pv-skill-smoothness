@@ -1,4 +1,4 @@
-# Share of the AI advantage that is smoothness (Table 6)
+# Share of the AI advantage recovered by smoothing, 7 x 7 and 9 x 9 cells (first version; script 29 adds the other references)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 # Share of the AI advantage that smoothing reproduces, by period and by calibration (run after exp_wide.py and exp_wide_flag.py)
 exec(open(SRC+'ana.py').read()); import pickle

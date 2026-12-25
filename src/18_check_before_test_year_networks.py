@@ -1,4 +1,4 @@
-# The five models on October and November 2025, networks (Table B7)
+# The five models on October and November 2025, networks (Table B9)
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 exec(open(SRC+'netdata.py').read()); torch.set_num_threads(1); import lightgbm as lgb
 CH=json.load(open(W+'chosen.json')); a_,b_='2025-10-01','2025-12-01'; te=ixall(a_,b_); O={}

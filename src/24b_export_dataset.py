@@ -1,7 +1,7 @@
 # Writes the public dataset and the file with all test forecasts
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from config import SRC,W
 import pandas as pd, numpy as np
-exec(open(SRC+'24_all_tables.py').read())
+exec(open(SRC+'29_additional_tables.py').read())
 XB=pd.concat([pd.read_pickle(W+'XA3.pkl'),pd.read_pickle(W+'XAarea.pkl')],axis=1); G=pd.read_csv(W+'G3.csv'); XB=XB[XB.ok==1]
 CB=np.mean([P['N|'+n] for n in ('Gate','CNNLSTM','TiDE','Transformer')]+[P['M|LightGBM all sources']],0); QQ=np.mean([QN[n] for n in ('Gate','CNNLSTM','TiDE','Transformer')],0)
 B=XB.reset_index(drop=True); O=pd.DataFrame(dict(duid=G.duid.values[B.farm],date=B.date.dt.strftime('%Y-%m-%d'),hour=B.hr))
@@ -19,9 +19,9 @@ for c in O.columns[3:]: O[c]=O[c].astype('float64').round(4 if 'temp' not in c a
 O.to_csv(W+'solar_fleet_dataset_v2.csv.gz',index=False,compression=dict(method='gzip',compresslevel=6)); G.to_csv('farms.csv',index=False); print(os.path.getsize('solar_fleet_dataset_v2.csv.gz')/1e6,O.shape)
 print(100*np.sqrt(np.nanmean((O.test_combined_forecast-O.target)[q]**2)), list(G.columns), G.status.unique())
 # ---- all test forecasts used in the main tables, one column each
-Q3f=pickle.load(open(W+'PR3f.pkl','rb')); late=(T.date>='2026-06-01').values
-for h,o in (('1d',{'IFS':('S|IFS 1 runs','IFS 1x1'),'I7':('S|IFS 7x7 area','IFS 7x7'),'I9':('S|IFS 9x9 area','IFS 9x9'),'AIFS':('rad|AIFS single','AIFS 1x1'),'M51':('S|IFS 51 runs','IFS 51 runs')}),('2d',{'IFS':('2dS|IFS 1 runs','IFS 1x1'),'I7':('2dS|IFS 7x7 area','IFS 7x7'),'I9':('2dS|IFS 9x9 area','IFS 9x9'),'AIFS':('2dS|AIFS 1x1 area','AIFS 1x1'),'M51':('2dS|IFS 51 runs','IFS 51 runs')})):
-    for k,(a,b) in o.items(): P[f'aw{h}|{k}']=np.where(late,np.asarray(Q3f[f'{h}|{b}'])[te],P[a])
+for h_,h in (('1d','1 day'),('2d','2 days')):
+    for k,n_ in AD[h].items(): P[f'aw{h_}|{k}']=P[n_]
+    P[f'qf{h_}']=P[QU[h]['LF']]
 COL={ # column in the file: forecast
 'd1_gfs':'eq|GFS','d1_ifs':'eq|IFS single','d1_aifs':'eq|AIFS single','d1_ifs51':'eq|IFS ens. mean',
 'd2_gfs':'2d|GFS','d2_ifs':'2d|IFS single','d2_aifs':'2d|AIFS single','d2_ifs51':'2d|IFS ens. mean',
@@ -34,5 +34,16 @@ COL={ # column in the file: forecast
 
 F=pd.DataFrame(dict(duid=G.duid.values[T.farm],date=T.date.dt.strftime('%Y-%m-%d'),hour=T.hr,actual=y.astype('float64').round(4),curtailed=(T.cut.values>0).astype(int)))
 for c,k in COL.items(): F[c]=np.asarray(P[k],'float64').round(4)
-F.to_csv(W+'test_forecasts.csv.gz',index=False,compression=dict(method='gzip',compresslevel=9)); print(F.shape,round(os.path.getsize(W+'test_forecasts.csv.gz')/1e6,1),'MB')
+F.to_csv(W+'test_forecasts.csv.gz',index=False,compression=dict(method='gzip',compresslevel=9)); F.to_csv(W+'test_forecasts.csv.xz',index=False); print(F.shape,round(os.path.getsize(W+'test_forecasts.csv.gz')/1e6,1),'MB')
 H=N[['act','op','op_c','C_c','mix']].rename(columns=dict(act='actual_mw',op='operator_mw',op_c='operator_corrected_mw',C_c='this_work_corrected_mw',mix='average_mw')).round(2); H.index.name='hour_start'; H.to_csv(W+'national_hourly.csv'); print(H.shape)
+
+# ---- learned filter, sky class (by forecast) and region, same rows (a separate file keeps each file below 25 MB)
+D_=F[['duid','date','hour']].copy(); D_['region']=reg; D_['sky']=np.select([rf<qc[0],rf<qc[1]],['overcast','mixed'],'clear')
+for c,k in (('sun_d1_ifs_filter','qf1d'),('sun_d2_ifs_filter','qf2d'),('adapted_d1_ifs_filter','aw1d|LF'),('adapted_d2_ifs_filter','aw2d|LF')): D_[c]=np.asarray(P[k],'float64').round(4)
+D_.to_csv(W+'filter_forecasts.csv.xz',index=False)
+# ---- June to November 2026: remedies for the weather-model update (Table 9) and negative controls of the version flag
+m=(T.date>='2026-06-01').values; U=F.loc[m,['duid','date','hour','actual']].reset_index(drop=True); V=pickle.load(open(W+'version.pkl','rb')); C_=pickle.load(open(W+'flag_tests.pkl','rb')); assert np.allclose(V['y'],y[m]) and np.allclose(C_['y'],y[m])
+RT={'quarterly retraining':'quarterly','monthly retraining':'monthly','monthly + version flag':'flag','monthly + version flag, new-version days weigh 5x':'flag_weight5'}; SR={'AIFS single':'aifs','IFS single':'ifs','IFS ens. mean':'ifs51','All sources (LightGBM)':'all'}; FT={'no flag':'none','flag 14 May':'true','false flag 1 Mar':'false_mar','false flag 1 Jan':'false_jan'}
+for (n,l),v in V['PV'].items(): U[f'remedy_{SR[n]}_{RT[l]}']=np.round(np.asarray(v,'float64'),4)
+for (n,l),v in C_['PV'].items(): U[f'control_{n.lower()}_{FT[l]}']=np.round(np.asarray(v,'float64'),4)
+U.to_csv(W+'update_forecasts.csv.xz',index=False); print(U.shape)

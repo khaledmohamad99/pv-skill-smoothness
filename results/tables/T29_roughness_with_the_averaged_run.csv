@@ -1,0 +1,5 @@
+field,s3,s7,ratio3,ratio7
+"IFS, one run",33.79,55.87,1.0,1.0
+"IFS, one run, 7 x 7 mean",15.751,35.932,0.466,0.643
+"IFS, mean of 51 runs",22.955,42.729,0.679,0.765
+"AIFS, one run",17.326,38.357,0.513,0.687

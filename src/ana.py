@@ -24,8 +24,8 @@ def L2(n,m=None): e=(P[n]-y)**2; return e if m is None else np.where(m,e,0)
 def ci(n,m=None):
     s=np.bincount(wk,L2(n,m),nW); c=cnt if m is None else np.bincount(wk,m.astype(float),nW); b=100*np.sqrt(s[RB].sum(1)/c[RB].sum(1)); return 100*np.sqrt(s.sum()/c.sum()),*np.percentile(b,[2.5,97.5])
 def gain(a,b,m=None):                      # % lower RMSE of a than b, 95% interval by resampling whole weeks
-    s,r=(np.bincount(wk,L2(n,m),nW) for n in (a,b)); g=100*(1-np.sqrt(s[RB].sum(1)/r[RB].sum(1))); return 100*(1-np.sqrt(s.sum()/r.sum())),*np.percentile(g,[2.5,97.5])
-def dm(a,b,lag=7):                         # Diebold-Mariano on daily mean loss, Newey-West, Harvey correction
+    s,r=(np.bincount(wk,L2(n,m),nW) for n in (a,b)); g=100*(1-np.sqrt(s[RB].sum(1)/r[RB].sum(1))); return 100*(1-np.sqrt(s.sum()/r.sum())),*np.nanpercentile(g,[2.5,97.5])
+def dm(a,b,lag=7):                         # Diebold-Mariano on daily mean loss, Newey-West variance with a lag of 7 days, t distribution (no small-sample factor)
     c=np.bincount(i0); d=(np.bincount(i0,L2(a)-L2(b))/np.maximum(c,1))[c>0]; n=len(d); u=d-d.mean(); v=u@u/n+2*sum((1-l/(lag+1))*(u[l:]@u[:-l])/n for l in range(1,lag+1)); s=d.mean()/np.sqrt(v/n); return s,2*stats.t.sf(abs(s),n-1)
 def holm(p): p=np.asarray(p); o=np.argsort(p); q=np.maximum.accumulate((len(p)-np.arange(len(p)))*p[o]); r=np.empty_like(q); r[o]=np.minimum(q,1); return r
 def row(n): r=ci(n); return dict(nRMSE=r[0],lo=r[1],hi=r[2],nMAE=100*np.abs(P[n]-y).mean(),bias=100*(P[n]-y).mean(),nRMSE_uncurtailed=100*np.sqrt(((P[n]-y)[unc]**2).mean()))
